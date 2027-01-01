@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="SANTZ__PH — Photography & Visual Stories. Automotive, motorcycles, portraits and fashion photography in Bogotá, Colombia.">
+  <title>SANTZ__PH — Photography & Visual Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="prototype-note" id="prototypeNote">
+    <span class="note-dot"></span>
+    <span data-i18n="prototype">PROTOTIPO VISUAL · IMÁGENES TEMPORALES</span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#home" aria-label="SANTZ__PH home">
+      <span class="brand-mark" aria-hidden="true">
+        <!-- Temporary monogram: replace with the final phoenix artwork -->
+        <svg viewBox="0 0 54 54" role="img" aria-label="Temporary S monogram">
+          <path d="M37 8C29 3 17 7 15 16c-2 8 7 11 15 12 8 1 13 5 10 12-4 10-18 11-26 4" />
+          <path d="M31 8c-4 4-7 8-8 13M39 12c-5 4-8 8-10 12M14 39c5-3 10-5 16-5" />
+          <path d="M28 4c1 4 4 6 8 7M11 38c-2 4-2 7 0 10" />
+        </svg>
+      </span>
+      <span class="brand-word">SANTZ<span>__</span>PH</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href="#portfolio" data-i18n="navWork">Trabajo</a>
+      <a href="#projects" data-i18n="navProjects">Proyectos</a>
+      <a href="#about" data-i18n="navAbout">Acerca de</a>
+      <a href="#pricing" data-i18n="navPricing">Precios</a>
+      <a class="circuit-nav-link" href="circuito.html" data-i18n="navCircuit">Circuito diario</a>
+      <a href="#contact" data-i18n="navContact">Contacto</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="language-switch" aria-label="Language selector">
+        <button class="lang-btn active" type="button" data-lang="es" aria-pressed="true">ES</button>
+        <span>/</span>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="header-cta" href="#contact" data-i18n="headerCta">Hablemos <span>↗</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="#portfolio" data-i18n="navWork">Trabajo</a>
+    <a href="#projects" data-i18n="navProjects">Proyectos</a>
+    <a href="#about" data-i18n="navAbout">Acerca de</a>
+    <a href="#pricing" data-i18n="navPricing">Precios</a>
+    <a class="circuit-nav-link" href="circuito.html" data-i18n="navCircuit">Circuito diario</a>
+    <a href="#contact" data-i18n="navContact">Contacto</a>
+    <div class="mobile-language"><button class="lang-btn active" data-lang="es">ES</button><span>/</span><button class="lang-btn" data-lang="en">EN</button></div>
+  </nav>
+
+  <main>
+    <section class="hero" id="home" aria-label="Featured photography categories">
+      <div class="hero-slides" id="heroSlides">
+        <article class="hero-slide active" data-slide="0" style="--hero-image:url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=2400&q=88')">
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <p class="eyebrow"><span>01</span> <i></i> <span data-i18n="slide1Eyebrow">MOTOCICLETAS · ACCIÓN · CIRCUITO</span></p>
+            <h1 data-i18n="slide1Title">El movimiento<br><em>tiene carácter.</em></h1>
+            <p class="hero-description" data-i18n="slide1Desc">Historias visuales sobre velocidad, diseño y pasión por las dos ruedas.</p>
+            <a class="text-link" href="#portfolio" data-category-link="motorcycles"><span data-i18n="exploreCategory">Explorar categoría</span><b>↗</b></a>
+          </div>
+          <div class="hero-index"><span class="hero-index-current">01</span><span class="hero-index-line"></span><span>04</span></div>
+          <div class="hero-bottom"><span data-i18n="heroLocation">BOGOTÁ, COLOMBIA</span><span data-i18n="heroScroll">DESLIZA PARA EXPLORAR ↓</span></div>
+        </article>
+        <article class="hero-slide" data-slide="1" style="--hero-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2400&q=88')">
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <p class="eyebrow"><span>02</span> <i></i> <span data-i18n="slide2Eyebrow">AUTOMOTRIZ · DISEÑO · DETALLE</span></p>
+            <h1 data-i18n="slide2Title">Diseño en<br><em>cada línea.</em></h1>
+            <p class="hero-description" data-i18n="slide2Desc">Fotografía de vehículos con atención a la forma, la luz y los detalles.</p>
+            <a class="text-link" href="#portfolio" data-category-link="automotive"><span data-i18n="exploreCategory">Explorar categoría</span><b>↗</b></a>
+          </div>
+          <div class="hero-index"><span class="hero-index-current">02</span><span class="hero-index-line"></span><span>04</span></div>
+          <div class="hero-bottom"><span data-i18n="heroLocation">BOGOTÁ, COLOMBIA</span><span data-i18n="heroScroll">DESLIZA PARA EXPLORAR ↓</span></div>
+        </article>
+        <article class="hero-slide" data-slide="2" style="--hero-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=2400&q=88')">
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <p class="eyebrow"><span>03</span> <i></i> <span data-i18n="slide3Eyebrow">RETRATOS · PERSONAS · LIFESTYLE</span></p>
+            <h1 data-i18n="slide3Title">Personas.<br><em>Perspectivas.</em></h1>
+            <p class="hero-description" data-i18n="slide3Desc">Retratos que conectan expresión, personalidad e identidad.</p>
+            <a class="text-link" href="#portfolio" data-category-link="portraits"><span data-i18n="exploreCategory">Explorar categoría</span><b>↗</b></a>
+          </div>
+          <div class="hero-index"><span class="hero-index-current">03</span><span class="hero-index-line"></span><span>04</span></div>
+          <div class="hero-bottom"><span data-i18n="heroLocation">BOGOTÁ, COLOMBIA</span><span data-i18n="heroScroll">DESLIZA PARA EXPLORAR ↓</span></div>
+        </article>
+        <article class="hero-slide" data-slide="3" style="--hero-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2400&q=88')">
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <p class="eyebrow"><span>04</span> <i></i> <span data-i18n="slide4Eyebrow">MODA · ROPA · EDITORIAL</span></p>
+            <h1 data-i18n="slide4Title">Estilo que<br><em>deja huella.</em></h1>
+            <p class="hero-description" data-i18n="slide4Desc">Lenguaje visual para moda, marcas y proyectos creativos.</p>
+            <a class="text-link" href="#portfolio" data-category-link="fashion"><span data-i18n="exploreCategory">Explorar categoría</span><b>↗</b></a>
+          </div>
+          <div class="hero-index"><span class="hero-index-current">04</span><span class="hero-index-line"></span><span>04</span></div>
+          <div class="hero-bottom"><span data-i18n="heroLocation">BOGOTÁ, COLOMBIA</span><span data-i18n="heroScroll">DESLIZA PARA EXPLORAR ↓</span></div>
+        </article>
+      </div>
+      <div class="hero-controls">
+        <button class="hero-arrow" id="heroPrev" aria-label="Previous slide">←</button>
+        <div class="hero-dots" id="heroDots" aria-label="Select slide">
+          <button class="hero-dot active" data-go="0" aria-label="Slide 1"></button>
+          <button class="hero-dot" data-go="1" aria-label="Slide 2"></button>
+          <button class="hero-dot" data-go="2" aria-label="Slide 3"></button>
+          <button class="hero-dot" data-go="3" aria-label="Slide 4"></button>
+        </div>
+        <button class="hero-arrow" id="heroNext" aria-label="Next slide">→</button>
+      </div>
+      <a class="hero-discover" href="#intro"><span class="discover-line"></span><span data-i18n="discover">DESCUBRIR</span></a>
+    </section>
+
+    <section class="intro section-pad" id="intro">
+      <div class="section-kicker"><span>01 /</span> <span data-i18n="introKicker">LA MIRADA</span></div>
+      <div class="intro-grid">
+        <h2 data-i18n="introTitle">Imágenes con movimiento.<br><em>Historias con identidad.</em></h2>
+        <div class="intro-copy">
+          <p data-i18n="introText">SANTZ__PH es un espacio dedicado a explorar la fotografía desde distintas perspectivas: el movimiento, las máquinas, las personas y la expresión personal.</p>
+          <a class="text-link dark-link" href="#about"><span data-i18n="moreAbout">Conoce el enfoque</span><b>↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section section-pad" id="portfolio">
+      <div class="section-heading">
+        <div><div class="section-kicker"><span>02 /</span> <span data-i18n="portfolioKicker">SELECCIÓN DE TRABAJO</span></div><h2 data-i18n="portfolioTitle">Explora el <em>portafolio.</em></h2></div>
+        <p data-i18n="portfolioLead">Cuatro líneas creativas. Una misma mirada.</p>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter portfolio">
+        <button class="filter-btn active" data-filter="all" data-i18n="filterAll">Todo</button>
+        <button class="filter-btn" data-filter="motorcycles" data-i18n="filterMoto">Motocicletas</button>
+        <button class="filter-btn" data-filter="automotive" data-i18n="filterAuto">Automotriz</button>
+        <button class="filter-btn" data-filter="portraits" data-i18n="filterPortrait">Retratos</button>
+        <button class="filter-btn" data-filter="fashion" data-i18n="filterFashion">Moda</button>
+      </div>
+      <div class="masonry-grid" id="masonryGrid">
+        <button class="work-card tall" data-category="motorcycles" data-image="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1800&q=88" data-title-es="Dos ruedas, una historia" data-title-en="Two wheels, one story" data-type="MOTORCYCLES">
+          <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1000&q=82" alt="Motocicleta en una composición editorial" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>01 / MOTORCYCLES</small><strong data-i18n="work1">Dos ruedas, una historia</strong><i>↗</i></span>
+        </button>
+        <button class="work-card" data-category="automotive" data-image="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=88" data-title-es="Diseño en movimiento" data-title-en="Design in motion" data-type="AUTOMOTIVE">
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=82" alt="Automóvil deportivo" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>02 / AUTOMOTIVE</small><strong data-i18n="work2">Diseño en movimiento</strong><i>↗</i></span>
+        </button>
+        <button class="work-card tall" data-category="portraits" data-image="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1800&q=88" data-title-es="Luz y expresión" data-title-en="Light and expression" data-type="PORTRAITS">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=82" alt="Retrato editorial de una modelo" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>03 / PORTRAITS</small><strong data-i18n="work3">Luz y expresión</strong><i>↗</i></span>
+        </button>
+        <button class="work-card" data-category="motorcycles" data-image="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1800&q=88" data-title-es="Forma y carácter" data-title-en="Form and character" data-type="MOTORCYCLES">
+          <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1000&q=82" alt="Motocicleta deportiva" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>04 / MOTORCYCLES</small><strong data-i18n="work4">Forma y carácter</strong><i>↗</i></span>
+        </button>
+        <button class="work-card" data-category="fashion" data-image="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88" data-title-es="Código de estilo" data-title-en="Style code" data-type="FASHION">
+          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=82" alt="Fotografía editorial de moda" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>05 / FASHION</small><strong data-i18n="work5">Código de estilo</strong><i>↗</i></span>
+        </button>
+        <button class="work-card tall" data-category="automotive" data-image="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=88" data-title-es="Detalles que hablan" data-title-en="Details that speak" data-type="AUTOMOTIVE">
+          <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=82" alt="Detalle de automóvil" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>06 / AUTOMOTIVE</small><strong data-i18n="work6">Detalles que hablan</strong><i>↗</i></span>
+        </button>
+        <button class="work-card" data-category="portraits" data-image="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1800&q=88" data-title-es="Retrato en pausa" data-title-en="A moment in portrait" data-type="PORTRAITS">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=82" alt="Retrato masculino" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>07 / PORTRAITS</small><strong data-i18n="work7">Retrato en pausa</strong><i>↗</i></span>
+        </button>
+        <button class="work-card" data-category="motorcycles" data-image="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1800&q=88" data-title-es="La máquina y la noche" data-title-en="Machine after dark" data-type="MOTORCYCLES">
+          <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1000&q=82" alt="Motocicleta en ambiente urbano" loading="lazy"><span class="image-watermark">SANTZ__PH</span><span class="card-overlay"><small>08 / MOTORCYCLES</small><strong data-i18n="work8">La máquina y la noche</strong><i>↗</i></span>
+        </button>
+      </div>
+      <p class="placeholder-caption" data-i18n="placeholderCaption">Imágenes de referencia temporales. Se reemplazarán por fotografías originales de SANTZ__PH.</p>
+    </section>
+
+    <!-- PRICING: edit package names, inclusions and amounts in pricing-data.js -->
+    <section class="pricing-section section-pad" id="pricing">
+      <div class="section-heading">
+        <div><div class="section-kicker"><span>03 /</span> <span data-i18n="pricingKicker">SERVICIOS Y TARIFAS</span></div><h2 data-i18n="pricingTitle">Fotografía con <em>claridad.</em></h2></div>
+        <p data-i18n="pricingLead">Opciones para fotografías en circuito y sesiones fotográficas.</p>
+      </div>
+      <div class="pricing-grid" id="pricingGrid" aria-live="polite"></div>
+      <p class="pricing-note" data-i18n="pricingNote">Tarifas de referencia editables. Confirma disponibilidad, entregables y condiciones antes de contratar.</p>
+    </section>
+
+    <section class="projects-section section-pad" id="projects">
+      <div class="section-heading">
+        <div><div class="section-kicker"><span>04 /</span> <span data-i18n="projectsKicker">HISTORIAS COMPLETAS</span></div><h2 data-i18n="projectsTitle">Proyectos <em>seleccionados.</em></h2></div>
+        <p data-i18n="projectsLead">Sesiones narradas como pequeñas historias visuales.</p>
+      </div>
+      <div class="project-feature">
+        <div class="project-image"><img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1800&q=88" alt="Motocicleta deportiva en una sesión editorial" loading="lazy"><span class="project-number">PROJECT / 001</span></div>
+        <div class="project-info"><span class="project-tag" data-i18n="projectTag">EN DESARROLLO</span><h3 data-i18n="projectTitle">Circuit<br><em>sessions.</em></h3><p data-i18n="projectText">Una mirada a la energía del motociclismo: movimiento, precisión, curvas y la conexión entre rider y máquina.</p><div class="project-meta"><span>MOTORCYCLES</span><span>BOGOTÁ, COLOMBIA</span></div><a href="#contact" class="text-link dark-link"><span data-i18n="projectCta">Proponer un proyecto similar</span><b>↗</b></a></div>
+      </div>
+    </section>
+
+    <section class="about-section section-pad" id="about">
+      <div class="section-kicker"><span>05 /</span> <span data-i18n="aboutKicker">DETRÁS DE LA CÁMARA</span></div>
+      <div class="about-grid">
+        <div class="about-photo-wrap"><img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1400&q=85" alt="Fotógrafo trabajando con una cámara" loading="lazy"><span class="about-photo-caption" data-i18n="aboutPhotoCaption">EL PROCESO TAMBIÉN ES PARTE DE LA HISTORIA</span></div>
+        <div class="about-copy"><span class="small-label">SANTZ__PH / PHOTOGRAPHER</span><h2 data-i18n="aboutTitle">Una mirada personal.<br><em>Una identidad visual.</em></h2><p data-i18n="aboutText1">Soy SANTZ__PH, fotógrafo enfocado en construir imágenes con carácter. Mi trabajo se mueve entre la fotografía de motocicletas, automóviles, retratos y moda.</p><p data-i18n="aboutText2">SANTZ__PH nace como un espacio para explorar la luz, el movimiento y la composición, manteniendo una búsqueda constante de una identidad visual propia.</p><div class="about-signature"><span class="signature-mark">S</span><span>SANTZ__PH</span></div></div>
+      </div>
+    </section>
+
+    <section class="contact-section section-pad" id="contact">
+      <div class="contact-top"><div class="section-kicker"><span>06 /</span> <span data-i18n="contactKicker">EMPECEMOS ALGO</span></div><h2 data-i18n="contactTitle">Hagamos algo<br><em>que valga la pena mirar.</em></h2><p data-i18n="contactLead">Cuéntame qué tienes en mente. Estoy disponible para sesiones, colaboraciones y proyectos comerciales.</p></div>
+      <div class="contact-grid">
+        <form class="contact-form" id="contactForm">
+          <div class="form-row"><label><span data-i18n="formName">Nombre</span><input name="name" autocomplete="name" required placeholder="Tu nombre" data-placeholder-es="Tu nombre" data-placeholder-en="Your name"></label><label><span data-i18n="formPhone">Celular / WhatsApp</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="+57 300 000 0000" data-placeholder-es="+57 300 000 0000" data-placeholder-en="+57 300 000 0000"></label></div><div class="form-row"><label><span data-i18n="formEmail">Correo electrónico <small>(opcional)</small></span><input type="email" name="email" autocomplete="email" placeholder="correo@ejemplo.com" data-placeholder-es="correo@ejemplo.com" data-placeholder-en="name@example.com"></label><label><span data-i18n="formBrand">Empresa / marca <small>(opcional)</small></span><input name="brand" placeholder="Nombre de empresa" data-placeholder-es="Nombre de empresa" data-placeholder-en="Company name"></label></div>
+          <div class="form-row"><label><span data-i18n="formType">Tipo de proyecto</span><select name="type" required><option value="" data-i18n="formChoose">Selecciona una categoría</option><option value="Motorcycles">Motorcycles</option><option value="Automotive">Automotive</option><option value="Portraits">Portraits</option><option value="Fashion">Fashion</option><option value="Other">Other / Otro</option></select></label></div>
+          <label><span data-i18n="formMessage">Cuéntame sobre tu proyecto</span><textarea name="message" rows="4" required placeholder="Describe brevemente lo que necesitas..." data-placeholder-es="Describe brevemente lo que necesitas..." data-placeholder-en="Tell me a little about your project..."></textarea></label>
+          <button class="submit-btn" type="submit"><span data-i18n="formSubmit">Enviar consulta</span><b>↗</b></button>
+          <p class="form-note" data-i18n="formNote">El formulario es demostrativo; antes de publicar conectaremos tu correo profesional.</p>
+        </form>
+        <aside class="contact-aside"><span class="small-label" data-i18n="directContact">CONTACTO DIRECTO</span><p data-i18n="directText">¿Prefieres hablar directamente? Escríbeme por WhatsApp para conversar sobre tu idea.</p><button class="whatsapp-btn" id="whatsappBtn"><span class="whatsapp-icon">✳</span><span data-i18n="whatsappCta">Contactar por WhatsApp</span><b>↗</b></button><div class="contact-location"><span data-i18n="basedIn">BASE EN</span><strong>BOGOTÁ, COLOMBIA</strong><span data-i18n="availableProjects">Disponible para proyectos locales e internacionales.</span></div><a class="instagram-link" href="https://www.instagram.com/santz__ph/" target="_blank" rel="noopener">INSTAGRAM @SANTZ__PH ↗</a></aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#home"><span class="footer-mark">S</span><span>SANTZ__PH</span></a>
+    <span data-i18n="footerRights">© 2026 SANTZ__PH. TODOS LOS DERECHOS RESERVADOS.</span>
+    <a href="#home" class="back-top" data-i18n="backTop">VOLVER ARRIBA ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Image preview">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+    <button class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous image">←</button>
+    <figure><img id="lightboxImage" src="" alt=""><figcaption><span id="lightboxType"></span><strong id="lightboxTitle"></strong></figcaption></figure>
+    <button class="lightbox-arrow next" id="lightboxNext" aria-label="Next image">→</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="pricing-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

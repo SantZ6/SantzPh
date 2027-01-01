@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Galería diaria de fotografía en circuito — SANTZ__PH.">
+  <title>Circuito diario — SANTZ__PH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="circuito.css">
+</head>
+<body class="circuit-page">
+  <header class="site-header circuit-header" id="siteHeader">
+    <a class="brand" href="index.html" aria-label="SANTZ__PH home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 54 54"><path d="M37 8C29 3 17 7 15 16c-2 8 7 11 15 12 8 1 13 5 10 12-4 10-18 11-26 4M31 8c-4 4-7 8-8 13M39 12c-5 4-8 8-10 12M14 39c5-3 10-5 16-5M28 4c1 4 4 6 8 7M11 38c-2 4-2 7 0 10"/></svg></span>
+      <span class="brand-word">SANTZ<span>__</span>PH</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <a href="index.html#portfolio" data-es="Trabajo" data-en="Work">Trabajo</a>
+      <a href="index.html#pricing" data-es="Precios" data-en="Pricing">Precios</a>
+      <a href="circuito.html" class="circuit-nav-link" data-es="Circuito diario" data-en="Daily circuit">Circuito diario</a>
+      <a href="index.html#about" data-es="Acerca de" data-en="About">Acerca de</a>
+      <a href="index.html#contact" data-es="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+    <div class="header-actions"><div class="language-switch"><button class="lang-btn active" data-lang="es" aria-pressed="true">ES</button><span>/</span><button class="lang-btn" data-lang="en" aria-pressed="false">EN</button></div><a class="header-cta" href="index.html#contact" data-es="Hablemos" data-en="Let's talk">Hablemos ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button></div>
+  </header>
+  <nav class="mobile-nav" id="mobileNav"><a href="index.html#portfolio">Trabajo</a><a href="index.html#pricing">Precios</a><a href="circuito.html">Circuito diario</a><a href="index.html#about">Acerca de</a><a href="index.html#contact">Contacto</a><div class="mobile-language"><button class="lang-btn active" data-lang="es">ES</button><span>/</span><button class="lang-btn" data-lang="en">EN</button></div></nav>
+
+  <main>
+    <section class="circuit-hero">
+      <div class="circuit-hero-shade"></div>
+      <div class="circuit-hero-copy"><span class="circuit-kicker">SANTZ__PH / TRACK ARCHIVE</span><h1 data-es="Circuito<br><em>diario.</em>" data-en="Daily<br><em>circuit.</em>">Circuito<br><em>diario.</em></h1><p data-es="Fotografías de las jornadas de circuito. Busca tu moto, revisa las galerías y consulta las condiciones de uso." data-en="Photographs from circuit days. Find your bike, browse the galleries and check usage terms.">Fotografías de las jornadas de circuito. Busca tu moto, revisa las galerías y consulta las condiciones de uso.</p></div>
+      <div class="circuit-hero-bottom"><span>BOGOTÁ, COLOMBIA</span><a href="#daily-gallery" data-es="EXPLORAR GALERÍAS ↓" data-en="BROWSE GALLERIES ↓">EXPLORAR GALERÍAS ↓</a></div>
+    </section>
+    <section class="circuit-content section-pad" id="daily-gallery">
+      <div class="section-heading"><div><div class="section-kicker"><span>01 /</span> <span data-es="ARCHIVO FOTOGRÁFICO" data-en="PHOTO ARCHIVE">ARCHIVO FOTOGRÁFICO</span></div><h2 data-es="Encuentra tu <em>fotografía.</em>" data-en="Find your <em>photograph.</em>">Encuentra tu <em>fotografía.</em></h2></div><p data-es="Galerías organizadas por fecha de jornada." data-en="Galleries organized by event date.">Galerías organizadas por fecha de jornada.</p></div>
+      <div class="circuit-tools"><label class="circuit-search"><span data-es="BUSCAR" data-en="SEARCH">BUSCAR</span><input id="circuitSearch" type="search" placeholder="Nombre, moto o fecha" data-placeholder-es="Nombre, moto o fecha" data-placeholder-en="Name, bike or date"></label><label class="circuit-date-filter"><span data-es="FECHA" data-en="DATE">FECHA</span><select id="circuitDate"><option value="all" data-es="Todas las fechas" data-en="All dates">Todas las fechas</option></select></label></div>
+      <div class="circuit-gallery" id="circuitGallery" aria-live="polite"></div>
+      <button class="circuit-load-more" id="circuitLoadMore" type="button" hidden data-es="Cargar más fotografías" data-en="Load more photographs">Cargar más fotografías</button>
+      <p class="circuit-empty" id="circuitEmpty" hidden data-es="Todavía no hay fotografías publicadas. Vuelve pronto." data-en="There are no published photographs yet. Check back soon.">Todavía no hay fotografías publicadas. Vuelve pronto.</p>
+      <p class="circuit-disclaimer" data-es="Las fotografías se muestran con marca de agua para identificación y vista previa. Consulta las condiciones antes de descargar, compartir o utilizar una imagen." data-en="Photographs are displayed with a watermark for identification and preview. Check the terms before downloading, sharing or using an image.">Las fotografías se muestran con marca de agua para identificación y vista previa. Consulta las condiciones antes de descargar, compartir o utilizar una imagen.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="footer-mark">S</span><span>SANTZ__PH</span></a><span>© 2027 SANTZ__PH.</span><a href="#daily-gallery" class="back-top">VOLVER ARRIBA ↑</a></footer>
+  <div class="circuit-lightbox" id="circuitLightbox" aria-hidden="true"><button id="circuitClose" aria-label="Cerrar">×</button><figure><img id="circuitLightboxImage" alt=""><figcaption id="circuitLightboxCaption"></figcaption></figure></div>
+  <script src="drive-gallery-config.js"></script><script src="circuit-photos.js"></script><script src="circuito.js"></script>
+</body>
+</html>
