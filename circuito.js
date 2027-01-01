@@ -1,193 +1,227 @@
-const driveConfig = window.SANTZ_DRIVE_CONFIG || { webAppUrl: "", enabled: false };
+const driveConfig = window.SANTZ_DRIVE_CONFIG || { webAppUrl: '', enabled: false };
 const fallbackPhotos = Array.isArray(window.SANTZ_CIRCUIT_PHOTOS) ? window.SANTZ_CIRCUIT_PHOTOS : [];
+const WHATSAPP_NUMBER = '573009446299';
+const PAGE_SIZE = 24;
+const MAX_SELECTED = 30; // Un enlace de WhatsApp demasiado largo puede fallar.
 let photos = fallbackPhotos.slice();
-const gallery = document.getElementById('circuitGallery');
-const search = document.getElementById('circuitSearch');
-const dateFilter = document.getElementById('circuitDate');
-const empty = document.getElementById('circuitEmpty');
-const loadMore = document.getElementById('circuitLoadMore');
-let lang = 'es';
-const PAGE_SIZE = 48;
 let visibleCount = PAGE_SIZE;
+let lang = 'es';
+let status = null; // [es, en] mientras carga o si falla la conexión
+let lightboxPhoto = null;
+const selected = new Map();
 
-function escapeHtml(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
+const $ = id => document.getElementById(id);
+const gallery = $('circuitGallery');
+const dateFilter = $('circuitDate');
+const empty = $('circuitEmpty');
+const loadMore = $('circuitLoadMore');
+const t = (es, en) => (lang === 'es' ? es : en);
+const keyOf = photo => photo.id || photo.src;
+
+// Drive ya no permite incrustar enlaces "uc?export=view": se usa la miniatura.
+function imageUrl(photo, width) {
+  if (!photo.id) return photo.src;
+  const resourceKey = /[?&]resourcekey=([^&]+)/.exec(photo.src || '');
+  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(photo.id)}&sz=w${width}` +
+    (resourceKey ? `&resourcekey=${resourceKey[1]}` : '');
 }
 
 function populateDateFilter() {
-  const selected = dateFilter.value || 'all';
+  const current = dateFilter.value || 'all';
   dateFilter.querySelectorAll('option:not([value="all"])').forEach(option => option.remove());
   [...new Set(photos.map(photo => photo.date).filter(Boolean))].sort().reverse().forEach(date => {
-    const option = document.createElement('option');
-    option.value = date;
-    option.textContent = date;
-    dateFilter.append(option);
+    dateFilter.append(new Option(date, date));
   });
-  dateFilter.value = [...dateFilter.options].some(option => option.value === selected) ? selected : 'all';
+  dateFilter.value = [...dateFilter.options].some(option => option.value === current) ? current : 'all';
 }
 
-function getFilteredPhotos() {
-  const term = (search.value || '').trim().toLowerCase();
-  const date = dateFilter.value;
-  return photos.filter(photo =>
-    `${photo.name || ''} ${photo.date || ''} ${photo.alt || ''} ${photo.folder || ''}`.toLowerCase().includes(term) &&
-    (date === 'all' || photo.date === date)
-  );
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function createCard(photo) {
+  const card = element('div', 'circuit-photo');
+  card.dataset.key = keyOf(photo);
+
+  const open = element('button', 'circuit-photo-open');
+  open.type = 'button';
+  const img = element('img');
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  img.alt = photo.alt || photo.name || '';
+  img.addEventListener('error', () => card.classList.add('broken'));
+  img.src = imageUrl(photo, 800);
+  const info = element('span', 'circuit-photo-info');
+  info.append(element('strong', '', photo.name), element('small', '', photo.date));
+  open.append(img, info);
+  open.addEventListener('click', () => openCircuitPhoto(photo));
+
+  const select = element('button', 'circuit-select');
+  select.type = 'button';
+  select.addEventListener('click', () => toggleSelected(photo));
+  card.append(open, select);
+  return card;
 }
 
 function renderCircuitGallery() {
-  const filtered = getFilteredPhotos();
-  const visible = filtered.slice(0, visibleCount);
-  gallery.innerHTML = visible.map((photo, index) => `
-    <button class="circuit-photo" type="button" data-index="${index}">
-      <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.name || 'Fotografía de circuito')}" loading="lazy">
-      <span class="circuit-photo-info">
-        <strong>${escapeHtml(photo.name || 'Fotografía de circuito')}</strong>
-        <small>${escapeHtml(photo.date || '')}</small>
-      </span>
-    </button>`).join('');
-
-  empty.hidden = filtered.length > 0;
+  const date = dateFilter.value;
+  const filtered = photos.filter(photo => date === 'all' || photo.date === date);
+  gallery.replaceChildren(...filtered.slice(0, visibleCount).map(createCard));
+  empty.textContent = status ? t(...status)
+    : t('Todavía no hay fotografías publicadas. Vuelve pronto.', 'There are no published photographs yet. Check back soon.');
+  empty.hidden = !status && filtered.length > 0;
   loadMore.hidden = filtered.length <= visibleCount;
-  loadMore.textContent = lang === 'es' ? 'Cargar más fotografías' : 'Load more photographs';
-
-  gallery.querySelectorAll('.circuit-photo').forEach((card, index) => {
-    card.addEventListener('click', () => openCircuitPhoto(visible[index]));
-  });
+  loadMore.textContent = t('Cargar más fotografías', 'Load more photographs');
+  updateSelection();
 }
 
-function setGalleryMessage(messageEs, messageEn) {
-  empty.textContent = lang === 'es' ? messageEs : messageEn;
-  empty.hidden = false;
+function toggleSelected(photo) {
+  const key = keyOf(photo);
+  if (selected.has(key)) selected.delete(key);
+  else if (selected.size < MAX_SELECTED) selected.set(key, photo);
+  else return;
+  updateSelection();
+}
+
+function selectLabel(isSelected) {
+  if (isSelected) return t('✓ Elegida', '✓ Selected');
+  if (selected.size >= MAX_SELECTED) return t(`Máximo ${MAX_SELECTED}`, `Max ${MAX_SELECTED}`);
+  return t('+ Elegir', '+ Select');
+}
+
+function updateSelection() {
+  gallery.querySelectorAll('.circuit-photo').forEach(card => {
+    const isSelected = selected.has(card.dataset.key);
+    card.classList.toggle('selected', isSelected);
+    const button = card.querySelector('.circuit-select');
+    button.textContent = selectLabel(isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+  });
+  if (lightboxPhoto) $('circuitLightboxSelect').textContent = selectLabel(selected.has(keyOf(lightboxPhoto)));
+
+  const count = selected.size;
+  $('circuitSelection').hidden = count === 0;
+  document.body.classList.toggle('has-selection', count > 0);
+  $('circuitSelectionCount').textContent = t(
+    `${count} ${count === 1 ? 'foto elegida' : 'fotos elegidas'}`,
+    `${count} ${count === 1 ? 'photo' : 'photos'} selected`
+  );
+  const lines = [...selected.values()].map((photo, i) =>
+    `${i + 1}. ${[photo.name, photo.date, photo.folder].filter(Boolean).join(' · ')}`);
+  const message = t('Hola, quiero estas fotografías del circuito:', 'Hello, I would like these circuit photographs:') +
+    `\n${lines.join('\n')}`;
+  $('circuitSelectionSend').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 function openCircuitPhoto(photo) {
-  const box = document.getElementById('circuitLightbox');
-  document.getElementById('circuitLightboxImage').src = photo.largeSrc || photo.src;
-  document.getElementById('circuitLightboxImage').alt = photo.alt || photo.name || '';
-  document.getElementById('circuitLightboxCaption').textContent = [photo.name, photo.date].filter(Boolean).join(' · ');
-  box.classList.add('open');
-  box.setAttribute('aria-hidden', 'false');
+  lightboxPhoto = photo;
+  const image = $('circuitLightboxImage');
+  image.referrerPolicy = 'no-referrer';
+  image.src = imageUrl(photo, 2000);
+  image.alt = photo.alt || photo.name || '';
+  $('circuitLightboxCaption').textContent = [photo.name, photo.date].filter(Boolean).join(' · ');
+  updateSelection();
+  $('circuitLightbox').classList.add('open');
+  $('circuitLightbox').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
 
 function closeCircuitPhoto() {
-  const box = document.getElementById('circuitLightbox');
-  box.classList.remove('open');
-  box.setAttribute('aria-hidden', 'true');
+  lightboxPhoto = null;
+  $('circuitLightbox').classList.remove('open');
+  $('circuitLightbox').setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
 }
 
-function loadGoogleDrivePhotos() {
-  const endpoint = String(driveConfig.webAppUrl || '').trim();
-  if (!driveConfig.enabled || !endpoint) {
-    populateDateFilter();
-    renderCircuitGallery();
-    return;
+// Petición sin cookies: evita el fallo de Apps Script cuando el visitante
+// tiene varias cuentas de Google abiertas (direcciones /u/1/).
+async function fetchCatalog(endpoint) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(endpoint, { credentials: 'omit', signal: controller.signal });
+    return await response.json();
+  } finally {
+    window.clearTimeout(timer);
   }
-
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(endpoint)) {
-    setGalleryMessage('La conexión con Google Drive está mal configurada.', 'The Google Drive connection is not configured correctly.');
-    return;
-  }
-
-  setGalleryMessage('Conectando con Google Drive…', 'Connecting to Google Drive…');
-  const script = document.createElement('script');
-  const callbackName = 'SANTZ_DRIVE_GALLERY_CALLBACK';
-  let completed = false;
-  let timeoutId;
-
-  const finish = () => {
-    if (completed) return;
-    completed = true;
-    if (timeoutId) window.clearTimeout(timeoutId);
-    script.remove();
-    try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
-  };
-
-  window[callbackName] = payload => {
-    finish();
-    if (!payload || !Array.isArray(payload.photos)) {
-      setGalleryMessage('Google respondió, pero el catálogo no tiene el formato esperado.', 'Google responded, but the catalog format was unexpected.');
-      return;
-    }
-    if (payload.error) {
-      setGalleryMessage('Google encontró un error al leer la carpeta. Revisa el registro de Apps Script.', 'Google reported an error while reading the folder. Check Apps Script executions.');
-      return;
-    }
-
-    const drivePhotos = payload.photos;
-    const combined = drivePhotos.concat(fallbackPhotos);
-    const seen = new Set();
-    photos = combined.filter(photo => {
-      if (!photo || !(photo.src || photo.largeSrc)) return false;
-      const identity = photo.id || photo.src || photo.largeSrc;
-      if (seen.has(identity)) return false;
-      seen.add(identity);
-      return true;
-    });
-    visibleCount = PAGE_SIZE;
-    populateDateFilter();
-    renderCircuitGallery();
-
-    if (photos.length === 0) {
-      setGalleryMessage('La carpeta respondió correctamente, pero no contiene fotografías compatibles.', 'The folder responded successfully but contains no supported photos.');
-    }
-  };
-
-  script.onerror = () => {
-    if (completed) return;
-    finish();
-    setGalleryMessage('No se pudo cargar la respuesta de Google Apps Script. Comprueba su URL y la implementación pública.', 'Could not load the Google Apps Script response. Check its URL and public deployment.');
-  };
-
-  // A script can occasionally load without executing the expected callback.
-  // Distinguish that case from a network/script error instead of leaving the
-  // gallery in an indefinite loading state.
-  script.onload = () => {
-    if (completed) return;
-    finish();
-    setGalleryMessage('Google entregó una respuesta, pero no ejecutó el catálogo JSONP. Actualiza Code.gs y vuelve a implementar la aplicación web.', 'Google returned a response but did not execute the JSONP catalog. Update Code.gs and redeploy the web app.');
-  };
-
-  timeoutId = window.setTimeout(() => {
-    if (completed) return;
-    finish();
-    setGalleryMessage('Google Apps Script tardó demasiado en responder. Vuelve a intentarlo en unos minutos.', 'Google Apps Script took too long to respond. Please try again in a few minutes.');
-  }, 20000);
-
-  const separator = endpoint.includes('?') ? '&' : '?';
-  script.src = `${endpoint}${separator}prefix=${encodeURIComponent(callbackName)}&v=${Date.now()}`;
-  document.head.appendChild(script);
 }
 
-search.addEventListener('input', () => { visibleCount = PAGE_SIZE; renderCircuitGallery(); });
+// Respaldo (JSONP) por si el navegador bloquea la petición anterior.
+function scriptCatalog(endpoint) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const name = 'SANTZ_DRIVE_GALLERY_CALLBACK';
+    const finish = (done, value) => {
+      window.clearTimeout(timer);
+      script.remove();
+      delete window[name];
+      done(value);
+    };
+    const timer = window.setTimeout(() => finish(reject, new Error('timeout')), 20000);
+    window[name] = payload => finish(resolve, payload);
+    script.onerror = () => finish(reject, new Error('network'));
+    script.src = `${endpoint}${endpoint.includes('?') ? '&' : '?'}callback=${name}&v=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function loadGoogleDrivePhotos() {
+  const endpoint = String(driveConfig.webAppUrl || '').trim();
+  if (!driveConfig.enabled || !endpoint) return renderCircuitGallery();
+
+  status = ['Cargando fotografías…', 'Loading photographs…'];
+  renderCircuitGallery();
+  try {
+    const payload = await fetchCatalog(endpoint).catch(() => scriptCatalog(endpoint));
+    if (!payload || payload.error || !Array.isArray(payload.photos)) throw new Error('catalog');
+    const seen = new Set();
+    photos = payload.photos.concat(fallbackPhotos).filter(photo => {
+      if (!photo || !photo.src || seen.has(photo.src)) return false;
+      seen.add(photo.src);
+      return true;
+    });
+    status = null;
+  } catch (error) {
+    console.error(error);
+    status = ['No fue posible cargar las fotografías. Inténtalo más tarde.', 'The photographs could not be loaded. Please try again later.'];
+  }
+  populateDateFilter();
+  renderCircuitGallery();
+}
+
+function setLanguage(next) {
+  lang = next === 'en' ? 'en' : 'es';
+  try { localStorage.setItem('santzLang', lang); } catch (_) {}
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  });
+  document.querySelectorAll('[data-es][data-en]').forEach(el => { el.innerHTML = el.dataset[lang]; });
+  renderCircuitGallery();
+}
+
 dateFilter.addEventListener('change', () => { visibleCount = PAGE_SIZE; renderCircuitGallery(); });
 loadMore.addEventListener('click', () => { visibleCount += PAGE_SIZE; renderCircuitGallery(); });
-document.getElementById('circuitClose').addEventListener('click', closeCircuitPhoto);
-document.getElementById('circuitLightbox').addEventListener('click', event => {
+$('circuitSelectionClear').addEventListener('click', () => { selected.clear(); updateSelection(); });
+$('circuitLightboxSelect').addEventListener('click', () => toggleSelected(lightboxPhoto));
+$('circuitClose').addEventListener('click', closeCircuitPhoto);
+$('circuitLightbox').addEventListener('click', event => {
   if (event.target.id === 'circuitLightbox') closeCircuitPhoto();
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCircuitPhoto(); });
+document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-document.querySelectorAll('.lang-btn').forEach(button => button.addEventListener('click', () => {
-  lang = button.dataset.lang;
-  document.documentElement.lang = lang;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-  document.querySelectorAll('[data-es][data-en]').forEach(el => { el.innerHTML = el.dataset[lang]; });
-  document.querySelectorAll('[data-placeholder-es]').forEach(el => el.placeholder = el.dataset[`placeholder${lang.charAt(0).toUpperCase() + lang.slice(1)}`]);
-  renderCircuitGallery();
-}));
-
-const menuToggle = document.getElementById('menuToggle');
-const mobileNav = document.getElementById('mobileNav');
-menuToggle.addEventListener('click', () => {
-  const open = menuToggle.getAttribute('aria-expanded') !== 'true';
-  menuToggle.setAttribute('aria-expanded', String(open));
-  mobileNav.classList.toggle('open', open);
+$('menuToggle').addEventListener('click', () => {
+  const open = $('menuToggle').getAttribute('aria-expanded') !== 'true';
+  $('menuToggle').setAttribute('aria-expanded', String(open));
+  $('mobileNav').classList.toggle('open', open);
 });
 
-populateDateFilter();
+let savedLang = 'es';
+try { savedLang = localStorage.getItem('santzLang') || 'es'; } catch (_) {}
+setLanguage(savedLang);
 loadGoogleDrivePhotos();

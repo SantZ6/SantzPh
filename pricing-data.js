@@ -12,6 +12,7 @@ window.SANTZ_PRICING = [
   {
     id: "circuito-individual",
     category: "CIRCUITO",
+    categoryEn: "CIRCUIT",
     titleEs: "Fotografía individual",
     titleEn: "Single photograph",
     descriptionEs: "Una fotografía seleccionada de tu jornada en circuito, editada y lista para compartir.",
@@ -33,6 +34,7 @@ window.SANTZ_PRICING = [
   {
     id: "circuito-pack-5",
     category: "CIRCUITO · PAQUETE",
+    categoryEn: "CIRCUIT · PACKAGE",
     titleEs: "Pack de 5 fotografías",
     titleEn: "5-photo package",
     descriptionEs: "Una selección de cinco imágenes para conservar los mejores momentos de la jornada.",
@@ -54,6 +56,7 @@ window.SANTZ_PRICING = [
   {
     id: "circuito-pack-10",
     category: "CIRCUITO · PAQUETE",
+    categoryEn: "CIRCUIT · PACKAGE",
     titleEs: "Pack de 10 fotografías",
     titleEn: "10-photo package",
     descriptionEs: "Una cobertura más amplia para llevarte una colección de tu paso por el circuito.",
@@ -75,6 +78,7 @@ window.SANTZ_PRICING = [
   {
     id: "sesion-fotografica",
     category: "SESIÓN",
+    categoryEn: "SESSION",
     titleEs: "Sesión fotográfica",
     titleEn: "Photo session",
     descriptionEs: "Una sesión planificada para motocicletas, automóviles, retratos o moda.",
