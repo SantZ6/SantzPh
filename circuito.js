@@ -65,7 +65,7 @@ function setGalleryMessage(messageEs, messageEn) {
 
 function openCircuitPhoto(photo) {
   const box = document.getElementById('circuitLightbox');
-  document.getElementById('circuitLightboxImage').src = photo.src;
+  document.getElementById('circuitLightboxImage').src = photo.largeSrc || photo.src;
   document.getElementById('circuitLightboxImage').alt = photo.alt || photo.name || '';
   document.getElementById('circuitLightboxCaption').textContent = [photo.name, photo.date].filter(Boolean).join(' · ');
   box.classList.add('open');
@@ -122,8 +122,10 @@ function loadGoogleDrivePhotos() {
     const combined = drivePhotos.concat(fallbackPhotos);
     const seen = new Set();
     photos = combined.filter(photo => {
-      if (!photo || !photo.src || seen.has(photo.src)) return false;
-      seen.add(photo.src);
+      if (!photo || !(photo.src || photo.largeSrc)) return false;
+      const identity = photo.id || photo.src || photo.largeSrc;
+      if (seen.has(identity)) return false;
+      seen.add(identity);
       return true;
     });
     visibleCount = PAGE_SIZE;
