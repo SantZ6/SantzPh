@@ -28,11 +28,17 @@ function doGet(e) {
   }
 
   const json = JSON.stringify(result);
-  const callback = e && e.parameter ? String(e.parameter.callback || "") : "";
+  // Google documents JSONP using the `prefix` query parameter. Accept the
+  // earlier `callback` name as a backwards-compatible alias, but only invoke
+  // the single fixed callback configured for this public, read-only catalog.
+  const requestedPrefix = e && e.parameter
+    ? String(e.parameter.prefix || e.parameter.callback || "")
+    : "";
 
-  // JSONP is used so the static portfolio can read this endpoint without
-  // exposing a Google OAuth token or depending on browser CORS permissions.
-  if (callback === SANTZ_JSONP_CALLBACK) {
+  // JSONP lets the static portfolio read the public catalog without exposing
+  // an OAuth token or requiring browser CORS configuration. Keep this
+  // endpoint read-only and never return private Drive metadata.
+  if (requestedPrefix === SANTZ_JSONP_CALLBACK) {
     return ContentService
       .createTextOutput(SANTZ_JSONP_CALLBACK + "(" + json + ");")
       .setMimeType(ContentService.MimeType.JAVASCRIPT);

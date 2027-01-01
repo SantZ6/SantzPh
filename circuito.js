@@ -97,22 +97,28 @@ function loadGoogleDrivePhotos() {
   const script = document.createElement('script');
   const callbackName = 'SANTZ_DRIVE_GALLERY_CALLBACK';
   let completed = false;
-  let timeoutId = null;
+  let timeoutId;
+
   const finish = () => {
     if (completed) return;
     completed = true;
-    if (timeoutId !== null) window.clearTimeout(timeoutId);
+    if (timeoutId) window.clearTimeout(timeoutId);
     script.remove();
     try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
   };
 
   window[callbackName] = payload => {
     finish();
-    const drivePhotos = payload && Array.isArray(payload.photos) ? payload.photos : [];
-    if (payload && payload.error) {
-      setGalleryMessage('No se pudieron leer las fotos de Google Drive. Revisa la conexión.', 'Google Drive photos could not be read. Check the connection.');
+    if (!payload || !Array.isArray(payload.photos)) {
+      setGalleryMessage('Google respondió, pero el catálogo no tiene el formato esperado.', 'Google responded, but the catalog format was unexpected.');
       return;
     }
+    if (payload.error) {
+      setGalleryMessage('Google encontró un error al leer la carpeta. Revisa el registro de Apps Script.', 'Google reported an error while reading the folder. Check Apps Script executions.');
+      return;
+    }
+
+    const drivePhotos = payload.photos;
     const combined = drivePhotos.concat(fallbackPhotos);
     const seen = new Set();
     photos = combined.filter(photo => {
@@ -123,20 +129,35 @@ function loadGoogleDrivePhotos() {
     visibleCount = PAGE_SIZE;
     populateDateFilter();
     renderCircuitGallery();
+
+    if (photos.length === 0) {
+      setGalleryMessage('La carpeta respondió correctamente, pero no contiene fotografías compatibles.', 'The folder responded successfully but contains no supported photos.');
+    }
   };
 
   script.onerror = () => {
     if (completed) return;
     finish();
-    setGalleryMessage('No fue posible conectar con Google Drive. Inténtalo más tarde.', 'Could not connect to Google Drive. Please try again later.');
+    setGalleryMessage('No se pudo cargar la respuesta de Google Apps Script. Comprueba su URL y la implementación pública.', 'Could not load the Google Apps Script response. Check its URL and public deployment.');
   };
+
+  // A script can occasionally load without executing the expected callback.
+  // Distinguish that case from a network/script error instead of leaving the
+  // gallery in an indefinite loading state.
+  script.onload = () => {
+    if (completed) return;
+    finish();
+    setGalleryMessage('Google entregó una respuesta, pero no ejecutó el catálogo JSONP. Actualiza Code.gs y vuelve a implementar la aplicación web.', 'Google returned a response but did not execute the JSONP catalog. Update Code.gs and redeploy the web app.');
+  };
+
   timeoutId = window.setTimeout(() => {
     if (completed) return;
     finish();
-    setGalleryMessage('Google Drive no respondió. Comprueba la implementación de Apps Script e inténtalo de nuevo.', 'Google Drive did not respond. Check the Apps Script deployment and try again.');
+    setGalleryMessage('Google Apps Script tardó demasiado en responder. Vuelve a intentarlo en unos minutos.', 'Google Apps Script took too long to respond. Please try again in a few minutes.');
   }, 20000);
+
   const separator = endpoint.includes('?') ? '&' : '?';
-  script.src = `${endpoint}${separator}callback=${callbackName}&v=${Date.now()}`;
+  script.src = `${endpoint}${separator}prefix=${encodeURIComponent(callbackName)}&v=${Date.now()}`;
   document.head.appendChild(script);
 }
 

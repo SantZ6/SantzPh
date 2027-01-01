@@ -121,6 +121,21 @@ Puedes seguir utilizando los nombres que ya tienes. La búsqueda también utiliz
 - Las imágenes se sirven desde enlaces de Drive. Google Drive es tu almacenamiento, pero no un servicio CDN diseñado para grandes volúmenes de visitas. Si la galería recibe mucho tráfico o Drive limita alguna imagen, el siguiente paso será poner una caché/CDN delante de las fotos. Eso no obliga a abandonar tu organización en Drive.
 - La marca de agua debe estar incrustada en el archivo antes de subirlo. El sello superpuesto por CSS en el prototipo es decorativo y no protege el archivo por sí solo.
 
+## Solución del problema JSONP (enero de 2027)
+
+El catálogo JSON normal puede abrirse directamente, pero la galería del navegador necesita JSONP para evitar CORS. Esta revisión utiliza el parámetro `prefix`, que es el nombre empleado en el ejemplo oficial de Google para JSONP. El Apps Script acepta también `callback` por compatibilidad con enlaces anteriores.
+
+Después de actualizar `Code.gs` en el proyecto Apps Script:
+
+1. Conserva el valor real de `SANTZ_DRIVE_FOLDER_ID`.
+2. Guarda el proyecto.
+3. Entra en **Implementar → Administrar implementaciones**.
+4. Edita la implementación de tipo Aplicación web y selecciona **Nueva versión**.
+5. Pulsa **Implementar**. Conserva la URL `/exec` existente.
+6. Actualiza los archivos del sitio en GitHub para que Cloudflare publique el nuevo `circuito.js`.
+
+Puedes probar JSONP abriendo la URL `/exec` seguida de `?prefix=SANTZ_DRIVE_GALLERY_CALLBACK`. La respuesta debe comenzar con `SANTZ_DRIVE_GALLERY_CALLBACK(` y no con una página HTML de error.
+
 ## Actualizar el Apps Script en el futuro
 
 Si modificas `Code.gs` después de publicarlo:
@@ -138,7 +153,7 @@ La revisión actual usa una nueva clave de caché (`santz_drive_gallery_v2`) par
 
 - `google-drive-apps-script/Code.gs`: catálogo que consulta Drive.
 - `drive-gallery-config.js`: URL pública `/exec` del catálogo.
-- `circuito.js`: carga el catálogo, permite buscar y filtrar, y muestra las imágenes.
+- `circuito.js`: carga el catálogo con JSONP mediante el parámetro `prefix`, permite buscar y filtrar, y muestra las imágenes.
 - `circuit-photos.js`: catálogo manual opcional de respaldo; normalmente se deja vacío.
 
 ## Importante para mantener el repositorio y la implementación sincronizados

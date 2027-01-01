@@ -74,3 +74,8 @@ El proyecto es HTML/CSS/JavaScript estático y no necesita un comando de compila
 ## Pruebas realizadas en esta revisión
 
 Se revisó la estructura del ZIP del repositorio, la presencia de la URL `/exec` en `drive-gallery-config.js`, las referencias de scripts y hojas de estilo, y la sintaxis de JavaScript con `node --check`. Estas comprobaciones no validan las credenciales/autorizaciones de tu cuenta ni permiten confirmar que el endpoint de Apps Script entrega fotos en vivo; esa última prueba debe hacerse desde el navegador donde está publicado el sitio.
+
+
+## Actualización del conector Google Drive
+
+La galería utiliza JSONP con el parámetro `prefix`. Después de sustituir `google-drive-apps-script/Code.gs` en tu proyecto Apps Script, conserva el ID real de tu carpeta en `SANTZ_DRIVE_FOLDER_ID`, guarda y publica una **Nueva versión** de la implementación web existente. Luego publica los cambios de `circuito.js` en Cloudflare. Consulta `GOOGLE-DRIVE-CONNECTION.md`.
