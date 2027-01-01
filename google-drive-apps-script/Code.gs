@@ -45,8 +45,30 @@ function doGet(e) {
 
 function getSantzPhotos_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get("santz_drive_gallery_v1");
-  if (cached) return JSON.parse(cached);
+  const cachePrefix = "santz_drive_gallery_v2";
+  const cachedCount = Number(cache.get(cachePrefix + "_count") || 0);
+
+  // CacheService limits the size of an individual value. Read a catalog in
+  // chunks so medium/large galleries can still benefit from the 5-minute cache.
+  if (cachedCount > 0 && cachedCount <= 10) {
+    const cachedParts = [];
+    let complete = true;
+    for (let i = 0; i < cachedCount; i++) {
+      const part = cache.get(cachePrefix + "_chunk_" + i);
+      if (part === null) {
+        complete = false;
+        break;
+      }
+      cachedParts.push(part);
+    }
+    if (complete) {
+      try {
+        return JSON.parse(cachedParts.join(""));
+      } catch (cacheParseError) {
+        console.warn("Gallery cache was invalid; rebuilding: " + cacheParseError);
+      }
+    }
+  }
 
   if (!SANTZ_DRIVE_FOLDER_ID || SANTZ_DRIVE_FOLDER_ID.indexOf("PEGA_AQUI") === 0) {
     throw new Error("Configure SANTZ_DRIVE_FOLDER_ID.");
@@ -63,11 +85,20 @@ function getSantzPhotos_() {
 
   const latest = photos.slice(0, SANTZ_MAX_PHOTOS);
   const serialized = JSON.stringify(latest);
-  // Apps Script cache entries have a size limit. If the catalog is too large
-  // for one cache entry, simply skip caching; the endpoint still works.
+  const chunkSize = 20000;
+  const chunks = [];
+  for (let offset = 0; offset < serialized.length; offset += chunkSize) {
+    chunks.push(serialized.slice(offset, offset + chunkSize));
+  }
+
+  // Keep the total below the approximate 1 MB script-cache budget. Larger
+  // catalogs still work but are rebuilt on each request rather than cached.
   try {
-    if (serialized.length < 95000) {
-      cache.put("santz_drive_gallery_v1", serialized, SANTZ_CACHE_SECONDS);
+    if (chunks.length > 0 && chunks.length <= 10) {
+      chunks.forEach(function (chunk, index) {
+        cache.put(cachePrefix + "_chunk_" + index, chunk, SANTZ_CACHE_SECONDS);
+      });
+      cache.put(cachePrefix + "_count", String(chunks.length), SANTZ_CACHE_SECONDS);
     }
   } catch (cacheError) {
     console.warn("Gallery cache skipped: " + cacheError);
@@ -91,17 +122,18 @@ function collectSantzPhotos_(folder, folderPath, inheritedDate, output) {
       "yyyy-MM-dd"
     );
     const date = parsed.date || inheritedDate || createdDate;
-    const label = parsed.label || cleanSantzName_(originalName);
     const id = file.getId();
     const resourceKey = file.getResourceKey();
     const resourceKeyQuery = resourceKey ? "&resourcekey=" + encodeURIComponent(resourceKey) : "";
 
     output.push({
       id: id,
-      name: label,
+      // Preserve the exact Drive filename, including extension, spaces,
+      // capitalization, accents, hyphens and underscores.
+      name: originalName,
       date: date,
       folder: folderPath,
-      alt: "Fotografía de circuito: " + label,
+      alt: "Fotografía de circuito: " + originalName,
       // Public, watermarked file in the dedicated Drive gallery folder.
       src: "https://drive.google.com/uc?export=view&id=" + id + resourceKeyQuery
     });
@@ -118,24 +150,15 @@ function collectSantzPhotos_(folder, folderPath, inheritedDate, output) {
 }
 
 function parseSantzFilename_(filename) {
-  // Recommended: 2027-01-01__Yamaha-R3__Piloto-014.jpg
-  const withoutExtension = String(filename).replace(/\.[^.]+$/, "");
-  const match = withoutExtension.match(/^(\d{4}-\d{2}-\d{2})__(.+)$/);
-  if (!match) return { date: "", label: cleanSantzName_(withoutExtension) };
-  return { date: match[1], label: cleanSantzName_(match[2]) };
+  // Date is optional. The original filename is never modified for display.
+  // Supported date prefix: 2027-01-01__ or 2027-01-01_ or 2027-01-01-
+  const match = String(filename).match(/^(\d{4}-\d{2}-\d{2})(?:__|_|-)/);
+  return { date: match ? match[1] : "" };
 }
 
 function parseSantzFolderDate_(folderName) {
   const match = String(folderName).match(/^(\d{4}-\d{2}-\d{2})(?:$|[ _-])/);
   return match ? match[1] : "";
-}
-
-function cleanSantzName_(value) {
-  return String(value)
-    .replace(/\.[^.]+$/, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 /** Run this manually once in the Apps Script editor to verify Drive access. */

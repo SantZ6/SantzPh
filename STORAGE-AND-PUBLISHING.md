@@ -101,6 +101,6 @@ Cada vez que actualices el código y hagas un `push` al repositorio, Cloudflare 
 - Configurar `CONTACT_EMAIL` y `WHATSAPP_NUMBER` en `script.js`.
 - Reemplazar el formulario demostrativo `mailto:` por un servicio de formularios o backend real.
 - Añadir aviso de privacidad, autorizaciones de uso de imagen y condiciones de compra/entrega.
-- Crear y conectar la carpeta de Google Drive siguiendo `GOOGLE-DRIVE-CONNECTION.md`.
+- Verificar la carpeta y la respuesta del Apps Script conectado, siguiendo `GOOGLE-DRIVE-CONNECTION.md`.
 
-**Estado del prototipo:** la integración de Google Drive ya está implementada en el código, pero todavía no está conectada a tu cuenta. Falta crear/seleccionar la carpeta pública, autorizar y desplegar el Apps Script, pegar la URL `/exec` en `drive-gallery-config.js` y publicar la web. El sitio tampoco está publicado en Internet ni tiene dominio conectado.
+**Estado según los archivos revisados:** `drive-gallery-config.js` ya tiene la URL pública `/exec` y la conexión está habilitada en el frontend. El código `Code.gs` guardado en GitHub es una plantilla con el ID de carpeta como marcador; no demuestra qué código/ID tiene el proyecto Apps Script desplegado en tu cuenta. El sitio se configura para leer esa URL, pero el ZIP no permite confirmar que Cloudflare ya haya publicado el último commit ni que el endpoint devuelva fotografías. Verifica ambos puntos desde la URL pública de Cloudflare.

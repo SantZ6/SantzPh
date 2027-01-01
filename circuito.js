@@ -97,8 +97,11 @@ function loadGoogleDrivePhotos() {
   const script = document.createElement('script');
   const callbackName = 'SANTZ_DRIVE_GALLERY_CALLBACK';
   let completed = false;
+  let timeoutId = null;
   const finish = () => {
+    if (completed) return;
     completed = true;
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
     script.remove();
     try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
   };
@@ -127,6 +130,11 @@ function loadGoogleDrivePhotos() {
     finish();
     setGalleryMessage('No fue posible conectar con Google Drive. Inténtalo más tarde.', 'Could not connect to Google Drive. Please try again later.');
   };
+  timeoutId = window.setTimeout(() => {
+    if (completed) return;
+    finish();
+    setGalleryMessage('Google Drive no respondió. Comprueba la implementación de Apps Script e inténtalo de nuevo.', 'Google Drive did not respond. Check the Apps Script deployment and try again.');
+  }, 20000);
   const separator = endpoint.includes('?') ? '&' : '?';
   script.src = `${endpoint}${separator}callback=${callbackName}&v=${Date.now()}`;
   document.head.appendChild(script);

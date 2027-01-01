@@ -92,21 +92,19 @@ Tu flujo habitual queda así:
 3. Subirlas a `SANTZ__PH - FOTOS PUBLICADAS WEB` o a una subcarpeta dentro de ella.
 4. Esperar hasta cinco minutos y actualizar `circuito.html`.
 
-La foto aparecerá automáticamente. No tienes que editar `circuit-photos.js`, pegar enlaces ni modificar el HTML.
+La foto aparecerá automáticamente después de que venza la caché (hasta cinco minutos). No tienes que editar `circuit-photos.js`, pegar enlaces, renombrar archivos ni modificar el HTML.
 
-### Nombres recomendados para las fotografías
+### Nombres de las fotografías: se conservan tal como están en Drive
 
-Usa este formato:
+**No necesitas renombrar las imágenes.** La galería muestra el nombre exacto del archivo que aparece en Google Drive, incluyendo extensión (`.jpg`, `.png`, `.webp`), mayúsculas, espacios, tildes, guiones y guiones bajos.
 
-`AAAA-MM-DD__MOTO__PILOTO.jpg`
+La fecha que aparece en el filtro se calcula por separado y no modifica el nombre visible:
 
-Ejemplo:
+1. Si el nombre comienza con una fecha `AAAA-MM-DD`, utiliza esa fecha.
+2. Si no, busca una fecha al inicio de la carpeta o subcarpeta que contiene la foto, por ejemplo `2027-01-01 - Autódromo`.
+3. Si tampoco hay fecha en la carpeta, utiliza la fecha de creación del archivo en Drive.
 
-`2027-01-01__Yamaha-R3__Piloto-014.jpg`
-
-La página tomará la fecha del inicio del nombre y usará el resto como título de la foto. También puedes poner la fecha al inicio del nombre de la subcarpeta, por ejemplo `2027-01-01 - Autódromo`, para que las fotos de esa carpeta usen esa fecha cuando no esté en el nombre del archivo. Si no encuentra fecha en el archivo ni en una carpeta, usa la fecha de creación de Drive.
-
-Para que las búsquedas por moto o piloto funcionen bien, incluye esa información en el nombre del archivo.
+Puedes seguir utilizando los nombres que ya tienes. La búsqueda también utiliza el nombre original completo.
 
 ## Cómo ocultar o retirar una fotografía
 
@@ -118,14 +116,23 @@ Para que las búsquedas por moto o piloto funcionen bien, incluye esa informaci�
 
 - La carpeta pública debe contener solo las copias con marca de agua que sí autorizas publicar. Compartir una carpeta hace que su contenido y subcarpetas hereden esos permisos.
 - El endpoint devuelve nombres, fechas e identificadores (y, cuando aplique, la clave de recurso necesaria para abrir el archivo) de las fotos en esa carpeta. No lo configures para leer todo tu Drive.
-- El catálogo se limita a las 3.000 fotos más recientes encontradas; puedes aumentar `SANTZ_MAX_PHOTOS` en `Code.gs` si hace falta.
+- El catálogo se limita a las 3.000 fotos más recientes encontradas; puedes aumentar `SANTZ_MAX_PHOTOS` en `Code.gs` si hace falta. Para catálogos grandes, el tiempo de lectura y el tamaño de la respuesta pueden aumentar.
 - Apps Script tiene cuotas y límites de ejecución. Google documenta, entre otros, un máximo de seis minutos por ejecución y límites diarios que pueden cambiar. Para un catálogo de tamaño normal y visitas moderadas puede servir, pero no reemplaza un CDN de imágenes para tráfico alto.
 - Las imágenes se sirven desde enlaces de Drive. Google Drive es tu almacenamiento, pero no un servicio CDN diseñado para grandes volúmenes de visitas. Si la galería recibe mucho tráfico o Drive limita alguna imagen, el siguiente paso será poner una caché/CDN delante de las fotos. Eso no obliga a abandonar tu organización en Drive.
 - La marca de agua debe estar incrustada en el archivo antes de subirlo. El sello superpuesto por CSS en el prototipo es decorativo y no protege el archivo por sí solo.
 
 ## Actualizar el Apps Script en el futuro
 
-Si modificas `Code.gs` después de publicarlo, abre **Implementar → Administrar implementaciones**, edita la implementación y crea una nueva versión. Si no publicas una nueva versión, la web podría seguir ejecutando el código anterior.
+Si modificas `Code.gs` después de publicarlo:
+
+1. Abre el proyecto Apps Script que ya está desplegado en tu cuenta.
+2. Conserva el valor real que tienes en `SANTZ_DRIVE_FOLDER_ID`; no lo reemplaces por el marcador del ZIP.
+3. Pega el `Code.gs` actualizado y vuelve a colocar tu ID real en esa constante.
+4. Guarda el proyecto.
+5. Abre **Implementar → Administrar implementaciones**, pulsa el lápiz de la implementación web existente, selecciona **Nueva versión** y pulsa **Implementar**.
+6. Si editas la implementación existente, normalmente conserva su URL `/exec`. Si creas una implementación nueva, copia la nueva URL a `drive-gallery-config.js` y vuelve a desplegar Cloudflare Pages.
+
+La revisión actual usa una nueva clave de caché (`santz_drive_gallery_v2`) para evitar que el catálogo cacheado con los nombres anteriores siga mostrándose después de actualizar Apps Script. El catálogo se divide en fragmentos para que más galerías puedan aprovechar la caché de cinco minutos sin exceder el tamaño por entrada; los catálogos muy grandes pueden quedar sin caché.
 
 ## Archivos implicados en esta integración
 
@@ -133,3 +140,7 @@ Si modificas `Code.gs` después de publicarlo, abre **Implementar → Administra
 - `drive-gallery-config.js`: URL pública `/exec` del catálogo.
 - `circuito.js`: carga el catálogo, permite buscar y filtrar, y muestra las imágenes.
 - `circuit-photos.js`: catálogo manual opcional de respaldo; normalmente se deja vacío.
+
+## Importante para mantener el repositorio y la implementación sincronizados
+
+`drive-gallery-config.js` contiene la URL pública de la implementación que utiliza la web. El archivo `google-drive-apps-script/Code.gs` del repositorio es una plantilla y conserva `PEGA_AQUI_EL_ID_DE_LA_CARPETA` como marcador para evitar publicar el ID de la carpeta. Si ya configuraste el ID en el proyecto de Apps Script de tu cuenta, **no vuelvas a reemplazar allí el código por esta plantilla sin volver a colocar el ID**. Editar el archivo `Code.gs` en GitHub no actualiza por sí solo la implementación de Apps Script: para aplicar cambios al conector debes editarlos en Apps Script, conservar el ID correcto y crear una nueva versión de la implementación.
