@@ -140,7 +140,7 @@ function closeCircuitPhoto() {
 // tiene varias cuentas de Google abiertas (direcciones /u/1/).
 async function fetchCatalog(endpoint) {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 20000);
+  const timer = window.setTimeout(() => controller.abort(), 180000);
   try {
     const response = await fetch(endpoint, { credentials: 'omit', signal: controller.signal });
     return await response.json();
@@ -160,7 +160,7 @@ function scriptCatalog(endpoint) {
       delete window[name];
       done(value);
     };
-    const timer = window.setTimeout(() => finish(reject, new Error('timeout')), 20000);
+    const timer = window.setTimeout(() => finish(reject, new Error('timeout')), 180000);
     window[name] = payload => finish(resolve, payload);
     script.onerror = () => finish(reject, new Error('network'));
     script.src = `${endpoint}${endpoint.includes('?') ? '&' : '?'}callback=${name}&v=${Date.now()}`;
@@ -172,7 +172,7 @@ async function loadGoogleDrivePhotos() {
   const endpoint = String(driveConfig.webAppUrl || '').trim();
   if (!driveConfig.enabled || !endpoint) return renderCircuitGallery();
 
-  status = ['Cargando fotografías…', 'Loading photographs…'];
+  status = ['Cargando fotografías… puede tardar unos minutos.', 'Loading photographs… this may take a few minutes.'];
   renderCircuitGallery();
   try {
     const payload = await fetchCatalog(endpoint).catch(() => scriptCatalog(endpoint));
